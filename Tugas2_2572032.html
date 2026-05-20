@@ -1,0 +1,245 @@
+<!--2572032 Khresmupu-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDoList - 2572032</title>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        body {
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px lightgrey;
+            margin: auto;
+        }
+
+        .input-group {
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 70%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            border-radius: 4px;
+        }
+
+        #btnTambah {
+            background: #28a745;
+            padding: 8px 12px;
+        }
+
+        .danger {
+            color: red;
+            font-weight: bold;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 10px 20px;
+            background: #fff3cd;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #e9ecef;
+        }
+
+        button {
+            margin-right: 5px;
+        }
+
+        .btn-done {
+            background-color: #007bff;
+        }
+
+        .btn-edit,
+        .btn-submit {
+            background-color: #ffff00;
+            color: black;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+        }
+
+        h3 {
+            margin-top: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tercoret {
+            text-decoration: line-through;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>My To Do List</h2>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Tambah tugas..." maxlength="20">
+            <button id="btnTambah">Tambah</button>
+        </div>
+        <h3>Belum Selesai</h3>
+        <ul id="taskList">
+        </ul>
+        <h3>Sudah Selesai (Riwayat)</h3>
+        <table id="completedTable">
+            <thead>
+                <tr>
+                    <th>Nama Tugas</th>
+                    <th style="width: 100px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    <footer>
+        <strong>&copy; 2026 [2572032] - [khresmupu]. All rights reserved.</strong>
+    </footer>
+    <script>
+        var dataall = [
+            { data: "CLI", status: "belum" },
+            { data: "Memasak dikamar", status: "belum" }
+        ];
+
+        $(document).ready(function () {
+
+            renderdata(dataall);
+
+            $("#btnTambah").click(function () {
+                var inputElement = $("#taskInput");
+                var data = inputElement.val().trim();
+
+                if (data === "") {
+                    alert("Tugas tidak boleh kosong!");
+                    return;
+                }
+
+                dataall.push({ data: data, status: "belum" });
+                inputElement.val("");
+                renderdata(dataall);
+            });
+        });
+
+        function renderdata(dataList) {
+            var taskListContainer = $("#taskList");
+            var completedTableBody = $("#completedTable tbody");
+
+            taskListContainer.empty();
+            completedTableBody.empty();
+
+            $.each(dataList, function (index, item) {
+
+                if (item.status === "belum") {
+                    var li = $("<li></li>");
+                    var textSpan = $("<span></span>").text(item.data);
+                    li.append(textSpan);
+
+                    var actionDiv = $("<div></div>");
+
+                    var btnDone = $("<button></button>").text("Selesai").addClass("btn-done");
+                    btnDone.click(function () {
+                        item.status = "selesai";
+                        renderdata(dataall);
+                    });
+
+                    var btnEdit = $("<button></button>").text("Edit").addClass("btn-edit");
+                    btnEdit.click(function () {
+                        if (btnEdit.text() === "Edit") {
+                            var currentText = textSpan.text();
+
+                            var editInput = $("<input>")
+                                .attr("type", "text")
+                                .val(currentText)
+                                .css("width", "60%");
+
+                            textSpan.replaceWith(editInput);
+
+                            btnDone.hide();
+
+                            btnEdit.text("Simpan").removeClass("btn-edit").addClass("btn-submit");
+                        } else {
+                            var updatedInput = li.find("input");
+                            if (updatedInput.val().trim() === "") {
+                                alert("Tugas tidak boleh kosong!");
+                                return;
+                            }
+
+                            item.data = updatedInput.val().trim();
+                            renderdata(dataall);
+                        }
+                    });
+
+                    actionDiv.append(btnDone).append(btnEdit);
+                    li.append(actionDiv);
+                    taskListContainer.append(li);
+
+                } else if (item.status === "selesai") {
+                    var tr = $("<tr></tr>");
+
+                    var tdNama = $("<td></td>").text(item.data).addClass("tercoret");
+
+                    var tdAksi = $("<td></td>");
+                    var btnDelete = $("<button></button>").text("Hapus").addClass("btn-delete");
+                    btnDelete.click(function () {
+                        dataall.splice(index, 1);
+                        renderdata(dataall);
+                    });
+
+                    tdAksi.append(btnDelete);
+                    tr.append(tdNama).append(tdAksi);
+                    completedTableBody.append(tr);
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
